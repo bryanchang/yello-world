@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yello"
+version = "0.1.0"
+description = "Cross-venue arbitrage bots for crypto and prediction markets (paper trading)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "yello" }]
+dependencies = [
+    "ccxt>=4.4.0",
+    "coinbase-advanced-py>=1.8.0",
+    "py-clob-client>=0.20.0",
+    "httpx>=0.27.0",
+    "websockets>=12.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "PyYAML>=6.0",
+    "typer>=0.12",
+    "loguru>=0.7",
+    "rich>=13.7",
+    "rapidfuzz>=3.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "respx>=0.21",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pandas>=2.2",
+]
+
+[project.scripts]
+yello = "yello.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yello"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "net: integration tests that hit live public endpoints (opt-in)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true

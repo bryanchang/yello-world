@@ -1,0 +1,76 @@
+# Yello main configuration.
+# All monetary defaults are in quote currency (USD/USDC).
+# Fees are in basis points (1 bp = 0.01%) unless noted.
+
+venues:
+  binance:
+    enabled: true
+    kind: crypto_spot
+    fees:
+      taker_bps: 10   # 0.10%
+      maker_bps: 10
+    ws_public: "wss://stream.binance.com:9443/ws"
+  coinbase:
+    enabled: true
+    kind: crypto_spot
+    fees:
+      taker_bps: 60   # 0.60% retail. Set to 40 for Advanced tier.
+      maker_bps: 40
+    ws_public: "wss://advanced-trade-ws.coinbase.com"
+  polymarket:
+    enabled: true
+    kind: prediction_binary
+    fees:
+      taker_bps: 0    # Polymarket charges no explicit taker fee on the CLOB.
+      maker_bps: 0
+    host: "https://clob.polymarket.com"
+  kalshi:
+    enabled: true
+    kind: prediction_binary
+    fees:
+      # Kalshi uses a dynamic per-contract fee:
+      #   fee_cents = ceil(0.07 * price * (1 - price) * contracts * 100)
+      # Computed exactly in code; this bps value is informational only.
+      taker_bps: 0
+      maker_bps: 0
+    env: demo
+    host_demo: "https://demo-api.kalshi.co/trade-api/v2"
+    host_prod: "https://api.elections.kalshi.com/trade-api/v2"
+
+pairs:
+  # Crypto cross-venue arb pairs (M1).
+  - id: BTC-USDC
+    kind: crypto_x
+    legs:
+      - venue: binance
+        market: BTC/USDC
+      - venue: coinbase
+        market: BTC-USDC
+  - id: ETH-USDC
+    kind: crypto_x
+    legs:
+      - venue: binance
+        market: ETH/USDC
+      - venue: coinbase
+        market: ETH-USDC
+
+risk:
+  max_notional_per_trade_usd: 500
+  max_open_positions_per_venue: 10
+  max_gross_exposure_usd: 2500
+  daily_loss_limit_usd: 100
+  min_net_edge_bps_crypto: 5       # 0.05%
+  min_net_edge_usd_prediction: 0.01 # 1 cent per contract
+  per_pair_cooldown_seconds: 2
+
+execution:
+  book_latency_ms: 150       # assume this much depth of top levels is already gone
+  taker_only: true
+  walk_fraction_cap: 0.25    # never eat more than 25% of advertised top-5 depth
+
+storage:
+  db_path: "data/yello.db"
+
+logging:
+  level: INFO
+  json_file: "logs/yello.jsonl"

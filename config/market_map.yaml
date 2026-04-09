@@ -1,0 +1,22 @@
+# Cross-venue prediction market pairs.
+# This file is the SOURCE OF TRUTH for which Polymarket and Kalshi markets
+# are considered "the same event". The bot never auto-trades fuzzy matches.
+#
+# Run `yello markets suggest` to generate candidate entries from live markets.
+# Review each candidate carefully:
+#   - Same resolution source? (e.g. AP vs Reuters vs exchange price)
+#   - Same cutoff time? (UTC vs ET matters)
+#   - Same rounding rules? (>= vs > at the strike)
+# Then add a confirmed entry below.
+
+pairs: []
+# Example (commented; fill in with real IDs before using):
+# - id: btc-100k-eoy-2026
+#   description: "BTC >= $100k at 2026-12-31 close"
+#   legs:
+#     - venue: polymarket
+#       condition_id: "0x..."
+#       outcome: YES
+#     - venue: kalshi
+#       ticker: "KXBTCZ-26DEC31-T100000"
+#       outcome: YES
